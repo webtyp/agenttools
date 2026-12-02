@@ -4,22 +4,20 @@ import (
 	"webtyp.com/fmt"
 	"webtyp.com/json"
 	"webtyp.com/lang"
+	"webtyp.com/llm"
 	"webtyp.com/model"
 	"webtyp.com/router"
 )
 
 // Tool is one operation of an entity as an AI agent sees it: a name, a description in the person's language,
-// flat arguments made from the entity's fields, and whether the agent must ask the person first. The MCP server and
-// webtyp.com/webmcp register it; Run turns the flat arguments into the real crud call.
+// flat arguments made from the entity's fields, and whether the agent must ask the person first (the embedded
+// llm.ToolDef: Name is "<module>.<entity>.<verb>", valid in MCP and WebMCP; AsksFirst is the action being in
+// AgentAsksFirst). The MCP server and webtyp.com/webmcp register it; Run turns the flat arguments into the real crud call.
 //
 //	tool, err := agenttools.For(router.Operation{Module: "service_catalog", Entity: "specialty", Action: model.Update},
 //		&servicecatalog.SpecialtyModel, appModules)
 type Tool struct {
-	Name        string // "<module>.<entity>.<verb>": valid in MCP and WebMCP
-	Description string // what the tool does, translated
-	InputSchema string // JSON Schema of the flat arguments
-	ReadOnly    bool   // the tool changes nothing (MCP readOnlyHint)
-	AsksFirst   bool   // the action is in AgentAsksFirst (MCP destructiveHint, WebMCP consequentialHint)
+	llm.ToolDef
 
 	op   router.Operation
 	def  *model.Definition
@@ -69,11 +67,13 @@ func For(op router.Operation, def *model.Definition, appModules []model.ModuleDe
 		return Tool{}, fmt.Err(errNotOffered, op.String())
 	}
 	t := Tool{
-		Name:      op.String(),
-		ReadOnly:  op.Action == model.Read,
-		AsksFirst: def.AgentAsksFirst.Has(op.Action),
-		op:        op,
-		def:       def,
+		ToolDef: llm.ToolDef{
+			Name:      op.String(),
+			ReadOnly:  op.Action == model.Read,
+			AsksFirst: def.AgentAsksFirst.Has(op.Action),
+		},
+		op:  op,
+		def: def,
 	}
 	if (op.Action == model.Update || op.Action == model.Delete) && len(model.TextSearchFields(def.Fields)) == 0 {
 		return Tool{}, fmt.Err(errNoSearchText, def.Name)

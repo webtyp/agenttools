@@ -7,12 +7,14 @@ require (
 	webtyp.com/fmt v1.0.5
 	webtyp.com/json v0.5.40
 	webtyp.com/lang v0.1.23
+	webtyp.com/llm v0.2.7
 	webtyp.com/model v0.2.28
 	webtyp.com/router v0.5.13
 )
 
 require (
 	webtyp.com/calendar v0.1.0 // indirect
+	webtyp.com/context v0.0.23 // indirect
 	webtyp.com/definitioncheck v0.0.3 // indirect
 	webtyp.com/escape v0.1.0 // indirect
 	webtyp.com/events v0.1.15 // indirect

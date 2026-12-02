@@ -23,7 +23,7 @@ var SpecialtyModel = model.Definition{Name: "specialty", Allow: model.AllActions
 ```go
 op := router.Operation{Module: "service_catalog", Entity: "specialty", Action: model.Update}
 tool, err := agenttools.For(op, &servicecatalog.SpecialtyModel, appModules) // fails at startup, never at the call
-// tool.Name, tool.Description, tool.InputSchema, tool.ReadOnly, tool.AsksFirst
+// tool.ToolDef (llm.ToolDef): Name, Description, InputSchema, ReadOnly, AsksFirst — what an agent reads
 
 tool.Run(`{"which":"Pediatría","tone":"verde"}`, caller, func(reply string, err error) { … })
 ```
