@@ -1,3 +1,23 @@
 module webtyp.com/agenttools
 
-go 1.27.4
+go 1.26.8
+
+require (
+	webtyp.com/crud v0.0.22
+	webtyp.com/fmt v1.0.5
+	webtyp.com/json v0.5.40
+	webtyp.com/lang v0.1.23
+	webtyp.com/model v0.2.28
+	webtyp.com/router v0.5.13
+)
+
+require (
+	webtyp.com/calendar v0.1.0 // indirect
+	webtyp.com/definitioncheck v0.0.3 // indirect
+	webtyp.com/escape v0.1.0 // indirect
+	webtyp.com/events v0.1.15 // indirect
+	webtyp.com/msgtype v0.1.2 // indirect
+	webtyp.com/securityevent v0.0.2 // indirect
+	webtyp.com/storage v0.2.8 // indirect
+	webtyp.com/time v0.6.7 // indirect
+)
