@@ -93,7 +93,8 @@ func (t Tool) reply(label string, err error, done func(string, error)) {
 	done(textWords(textDone)+" "+label, nil)
 }
 
-// find answers a read: the records whose text matches words, as a JSON array of the fields an agent can see.
+// find answers a read: the records whose text matches words, as a JSON array of the fields an agent can see, with
+// each value of another table by its name, as the agent writes it (D18).
 func (t Tool) find(words string, caller router.Caller, done func(string, error)) {
 	list := &agentRecordList{def: t.def}
 	caller.Call(t.op, &crud.ReadArgs{Search: words}, list, func(err error) {
@@ -101,13 +102,76 @@ func (t Tool) find(words string, caller router.Caller, done func(string, error))
 			done("", err)
 			return
 		}
-		var out string
-		if err := json.Encode(list, &out); err != nil {
-			done("", err)
-			return
+		var pending []refValue
+		for _, ref := range t.refs {
+			for _, row := range list.rows {
+				if v := row.value(ref.field); v != nil && v.present && v.text != "" {
+					pending = append(pending, refValue{ref: ref, value: v})
+				}
+			}
 		}
-		done(out, nil)
+		nameRefs(pending, nil, caller, func(err error) {
+			if err != nil {
+				done("", err)
+				return
+			}
+			var out string
+			if err := json.Encode(list, &out); err != nil {
+				done("", err)
+				return
+			}
+			done(out, nil)
+		})
 	})
+}
+
+// refValue is a value read from a field that holds the id of a record of another table.
+type refValue struct {
+	ref   agentRef
+	value *agentValue
+}
+
+// namedRecord is a record of another table already read: its id and how a person names it.
+type namedRecord struct {
+	entity, id, label string
+}
+
+// nameRefs replaces each id in pending with the name of its record, reading each record once. A record no longer
+// there keeps its id: the agent sees exactly what is stored.
+func nameRefs(pending []refValue, known []namedRecord, caller router.Caller, done func(error)) {
+	for len(pending) > 0 {
+		p := pending[0]
+		pending = pending[1:]
+		if label, ok := knownLabel(known, p.ref.def.Name, p.value.text); ok {
+			p.value.text = label
+			continue
+		}
+		id := p.value.text
+		list := &agentRecordList{def: p.ref.def}
+		caller.Call(p.ref.read, &crud.ReadArgs{ID: id}, list, func(err error) {
+			if err != nil {
+				done(err)
+				return
+			}
+			label := id
+			if len(list.rows) == 1 && list.rows[0].label() != "" {
+				label = list.rows[0].label()
+			}
+			p.value.text = label
+			nameRefs(pending, append(known, namedRecord{entity: p.ref.def.Name, id: id, label: label}), caller, done)
+		})
+		return
+	}
+	done(nil)
+}
+
+func knownLabel(known []namedRecord, entity, id string) (string, bool) {
+	for _, k := range known {
+		if k.entity == entity && k.id == id {
+			return k.label, true
+		}
+	}
+	return "", false
 }
 
 // resolveRefs replaces, from the i-th reference on, each name the agent gave for another table with that record's id.

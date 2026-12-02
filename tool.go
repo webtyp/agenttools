@@ -78,7 +78,7 @@ func For(op router.Operation, def *model.Definition, appModules []model.ModuleDe
 	if (op.Action == model.Update || op.Action == model.Delete) && len(model.TextSearchFields(def.Fields)) == 0 {
 		return Tool{}, fmt.Err(errNoSearchText, def.Name)
 	}
-	if op.Action == model.Create || op.Action == model.Update {
+	if op.Action != model.Delete { // create and update take names; read answers with them (D18)
 		for _, f := range def.Fields {
 			if !agentEditable(f) {
 				continue

@@ -10,3 +10,4 @@
 | [TestRun_NoMatchChangesNothing](../tests/tool_test.go) | no match changes nothing |
 | [TestRun_CreateSendsRecords](../tests/tool_test.go) | create sends `{records:[…]}` |
 | [TestRun_ReadReturnsVisibleFields](../tests/tool_test.go) | read answers only the fields an agent can see |
+| [TestRun_ReadNamesValuesOfAnotherTable](../tests/tool_test.go) | read answers a value of another table by its record's name (D18), reading each record once |

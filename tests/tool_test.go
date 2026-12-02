@@ -219,3 +219,20 @@ func TestRun_ReadReturnsVisibleFields(t *testing.T) {
 		t.Errorf("unexpected read %+v", c.calls[0])
 	}
 }
+
+func TestRun_ReadNamesValuesOfAnotherTable(t *testing.T) {
+	c := &fakeCaller{replies: map[string]string{
+		"specialty":     `[{"id":"s1","name":"Pediatría","tone":"emerald"},{"id":"s2","name":"Dental","tone":"emerald"}]`,
+		"palette_color": `[{"id":"emerald","name":"Esmeralda"}]`,
+	}}
+	reply, err := run(t, toolFor(t, model.Read), c, `{}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if reply != `[{"name":"Pediatría","tone":"Esmeralda"},{"name":"Dental","tone":"Esmeralda"}]` {
+		t.Errorf("the agent must read the color by the name it writes, got %s", reply)
+	}
+	if len(c.calls) != 2 || c.calls[1].body != `{"id":"emerald"}` {
+		t.Errorf("each color is read once, by its id: %+v", c.calls)
+	}
+}
