@@ -139,6 +139,15 @@ func entityWords(def *model.Definition) string {
 }
 
 func describeTool(action model.Action, def *model.Definition, asksFirst bool) string {
+	text := actionWords(action, def) + "."
+	if asksFirst {
+		text += " " + textWords(textAskFirst)
+	}
+	return text
+}
+
+// actionWords is what the tool does in the person's language: «Change specialty».
+func actionWords(action model.Action, def *model.Definition) string {
 	var verb lang.Text
 	switch action {
 	case model.Create:
@@ -150,11 +159,7 @@ func describeTool(action model.Action, def *model.Definition, asksFirst bool) st
 	default:
 		verb = textRemove
 	}
-	text := textWords(verb) + " " + entityWords(def) + "."
-	if asksFirst {
-		text += " " + textWords(textAskFirst)
-	}
-	return text
+	return textWords(verb) + " " + entityWords(def)
 }
 
 // fieldWords is the description of one argument: its help, else its label, else its name.

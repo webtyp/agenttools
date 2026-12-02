@@ -15,6 +15,7 @@ const (
 	errNoMatch         = "no record has this name; check how it is written: "
 	errSeveralMatch    = "several records have this name; say which one: "
 	errToolNotBuilt    = "this tool was not built with agenttools.For, so it does not know its entity"
+	errNoPermission    = "the person signed in has no permission for this, so nothing was changed; an administrator can grant it in Roles:"
 )
 
 const (
@@ -31,6 +32,7 @@ const whichLimit = 10
 //
 //	tool.Run(`{"which":"Pediatría","tone":"verde"}`, caller, func(reply string, err error) { … })
 func (t Tool) Run(input string, caller router.Caller, done func(reply string, err error)) {
+	done = t.sayNoPermissionPlainly(done)
 	if t.def == nil {
 		done("", fmt.Err(errToolNotBuilt))
 		return
@@ -82,6 +84,17 @@ func (t Tool) Run(input string, caller router.Caller, done func(reply string, er
 				caller.Call(t.op, args, nil, func(err error) { t.reply(label, err, done) })
 			})
 		})
+	}
+}
+
+// sayNoPermissionPlainly turns a refusal for lack of permission (model.ErrorForbidden, whatever the transport) into
+// words the agent can repeat to the person, naming what was refused.
+func (t Tool) sayNoPermissionPlainly(done func(string, error)) func(string, error) {
+	return func(reply string, err error) {
+		if err != nil && model.KindOf(err) == model.ErrorForbidden && t.def != nil {
+			err = fmt.Err(errNoPermission, actionWords(t.op.Action, t.def))
+		}
+		done(reply, err)
 	}
 }
 

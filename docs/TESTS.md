@@ -11,3 +11,4 @@
 | [TestRun_CreateSendsRecords](../tests/tool_test.go) | create sends `{records:[…]}` |
 | [TestRun_ReadReturnsVisibleFields](../tests/tool_test.go) | read answers only the fields an agent can see |
 | [TestRun_ReadNamesValuesOfAnotherTable](../tests/tool_test.go) | read answers a value of another table by its record's name (D18), reading each record once |
+| [TestRun_NoPermissionIsSaidPlainly](../tests/tool_test.go) | a refusal for lack of permission (model.ErrorForbidden) reaches the agent in plain words naming the action, never as a status code |

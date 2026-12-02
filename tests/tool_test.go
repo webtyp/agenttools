@@ -62,6 +62,7 @@ type call struct {
 type fakeCaller struct {
 	calls   []call
 	replies map[string]string
+	refuse  error // when set, every call answers it (the server refused)
 }
 
 func (c *fakeCaller) Call(op router.Operation, args model.Encodable, into model.Decodable, done func(error)) {
@@ -71,6 +72,10 @@ func (c *fakeCaller) Call(op router.Operation, args model.Encodable, into model.
 		return
 	}
 	c.calls = append(c.calls, call{op: op.String(), body: body})
+	if c.refuse != nil {
+		done(c.refuse)
+		return
+	}
 	if into != nil {
 		reply, ok := c.replies[op.Entity]
 		if !ok {
@@ -234,5 +239,16 @@ func TestRun_ReadNamesValuesOfAnotherTable(t *testing.T) {
 	}
 	if len(c.calls) != 2 || c.calls[1].body != `{"id":"emerald"}` {
 		t.Errorf("each color is read once, by its id: %+v", c.calls)
+	}
+}
+
+func TestRun_NoPermissionIsSaidPlainly(t *testing.T) {
+	c := &fakeCaller{refuse: model.Forbidden("rpc: 403 forbidden")}
+	_, err := run(t, toolFor(t, model.Update), c, `{"which":"Pediatría","name":"Pediatría infantil"}`)
+	if err == nil {
+		t.Fatal("a refused call must answer an error")
+	}
+	if strings.Contains(err.Error(), "403") || !strings.Contains(err.Error(), "no permission") || !strings.Contains(err.Error(), "Change") {
+		t.Errorf("the agent must read plain words naming what was refused, got %q", err.Error())
 	}
 }
