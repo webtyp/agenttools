@@ -6,7 +6,7 @@ require (
 	webtyp.com/crud v0.0.28
 	webtyp.com/fmt v1.0.5
 	webtyp.com/json v0.5.40
-	webtyp.com/lang v0.1.24
+	webtyp.com/lang v0.1.25
 	webtyp.com/llm v0.2.7
 	webtyp.com/model v0.2.30
 	webtyp.com/router v0.5.17
