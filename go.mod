@@ -9,7 +9,7 @@ require (
 	webtyp.com/lang v0.1.25
 	webtyp.com/llm v0.2.7
 	webtyp.com/model v0.2.31
-	webtyp.com/router v0.5.17
+	webtyp.com/router v0.5.20
 )
 
 require (
