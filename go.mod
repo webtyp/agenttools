@@ -3,10 +3,10 @@ module webtyp.com/agenttools
 go 1.26.8
 
 require (
-	webtyp.com/crud v0.0.61
+	webtyp.com/crud v0.0.62
 	webtyp.com/fmt v1.0.5
 	webtyp.com/json v0.5.40
-	webtyp.com/lang v0.1.28
+	webtyp.com/lang v0.1.29
 	webtyp.com/llm v0.2.7
 	webtyp.com/model v0.2.38
 	webtyp.com/router v0.5.31
