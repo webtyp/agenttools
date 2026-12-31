@@ -3,7 +3,7 @@ module webtyp.com/agenttools
 go 1.26.8
 
 require (
-	webtyp.com/crud v0.1.4
+	webtyp.com/crud v0.1.5
 	webtyp.com/fmt v1.0.6
 	webtyp.com/json v0.5.40
 	webtyp.com/lang v0.1.31
@@ -23,7 +23,7 @@ require (
 	webtyp.com/js v0.1.15 // indirect
 	webtyp.com/msgtype v0.1.2 // indirect
 	webtyp.com/securityevent v0.0.18 // indirect
-	webtyp.com/storage v0.2.18 // indirect
+	webtyp.com/storage v0.3.1 // indirect
 	webtyp.com/time v0.7.2 // indirect
 	webtyp.com/unixid v0.3.11 // indirect
 )
